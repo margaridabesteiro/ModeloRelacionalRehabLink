@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo Relacional — RehabLink</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f2f5f9;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;width:100%;height:100vh}
+#ctrl{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:200;background:#fff;padding:5px 14px;border-radius:4px;border:1px solid #c5d5e8;align-items:center;box-shadow:0 2px 6px rgba(26,55,90,0.12)}
+#ctrl h1{font-size:12px;font-weight:700;color:#1d3b6b;margin-right:8px}
+button{background:#1d3b6b;color:#fff;border:none;padding:4px 12px;border-radius:3px;cursor:pointer;font-size:11px;font-weight:700}
+button:hover{background:#2a5298}
+#hint{font-size:9px;color:#7a9ab5;padding:0 6px}
+#vp{width:100%;height:100vh;overflow:hidden;cursor:grab;user-select:none;position:relative}
+#vp.dr{cursor:grabbing}
+#cv{position:absolute;transform-origin:0 0;width:2250px;height:1700px}
+#svgl{position:absolute;top:0;left:0;width:2250px;height:1700px;pointer-events:none}
+.tb{position:absolute;width:195px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.12);border:1.5px solid}
+.th{padding:6px 8px;font-size:10px;font-weight:700;text-align:center;letter-spacing:0.3px;border-bottom:1.5px solid}
+.tbdy{background:#fff}
+.tr{display:flex;align-items:center;padding:1px 5px;border-bottom:1px solid;gap:3px;height:20px}
+.tr:last-child{border-bottom:none}
+.bx{font-size:7px;font-weight:800;padding:1px 2px;border-radius:2px;width:19px;text-align:center;flex-shrink:0;line-height:1.4}
+.pk{background:#d4a020;color:#fff}.fk{background:#1d6fa8;color:#fff}.nn{background:transparent;color:transparent}
+.cn{flex:1;font-size:9px;color:#1d2f4f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct{font-size:8px;color:#7a9ab5;white-space:nowrap}
+.zu{border-color:#6c8ebf}.zu .th{background:#dae8fc;color:#1d3b6b;border-color:#6c8ebf}.zu .tr{border-color:#e8f2fc}
+.zc{border-color:#82b366}.zc .th{background:#d5e8d4;color:#1a3d1a;border-color:#82b366}.zc .tr{border-color:#eaf3e8}
+.zs{border-color:#9673a6}.zs .th{background:#e1d5e7;color:#4d1f7a;border-color:#9673a6}.zs .tr{border-color:#ede8f2}
+.zb{border-color:#c4a020}.zb .th{background:#fff2cc;color:#7a5000;border-color:#c4a020}.zb .tr{border-color:#fdf8e0}
+.zy{border-color:#909090}.zy .th{background:#f5f5f5;color:#3a4a5a;border-color:#909090}.zy .tr{border-color:#f0f0f0}
+#leg{position:fixed;bottom:12px;right:12px;background:#fff;border:1px solid #c5d5e8;border-radius:4px;padding:8px 11px;font-size:9px;color:#1d2f4f;z-index:200;line-height:2;box-shadow:0 2px 4px rgba(0,0,0,0.08)}
+.li{display:flex;align-items:center;gap:5px}.lc{width:9px;height:9px;border-radius:1px;flex-shrink:0;border:1px solid}
+#zv{position:fixed;bottom:12px;left:12px;font-size:9px;color:#4a6080;z-index:200;background:#fff;padding:4px 8px;border-radius:4px;border:1px solid #c5d5e8}
+</style>
+</head>
+<body>
+<div id="vp"><div id="cv"><svg id="svgl"></svg></div></div>
+<div id="ctrl">
+  <h1>Modelo Relacional — RehabLink</h1>
+  <button onclick="dz(1.3)">＋</button>
+  <button onclick="dz(0.77)">－</button>
+  <button onclick="rv()">Reset</button>
+  <span id="hint">scroll = zoom &nbsp;·&nbsp; arrasta = mover</span>
+</div>
+<div id="leg">
+  <div style="font-weight:700;margin-bottom:2px;border-bottom:1px solid #dce8f4;padding-bottom:3px">Cardinalidade</div>
+  <div class="li">
+    <svg width="30" height="12"><line x1="0" y1="6" x2="30" y2="6" stroke="#1d3b6b" stroke-width="1"/><line x1="22" y1="2" x2="22" y2="10" stroke="#1d3b6b" stroke-width="1.2"/><line x1="27" y1="2" x2="27" y2="10" stroke="#1d3b6b" stroke-width="1.2"/></svg>
+    Um (obrigatório)
+  </div>
+  <div class="li">
+    <svg width="32" height="12"><line x1="16" y1="6" x2="32" y2="6" stroke="#1d3b6b" stroke-width="1"/><circle cx="11" cy="6" r="3" stroke="#1d3b6b" stroke-width="1.2" fill="#f2f5f9"/><line x1="16" y1="6" x2="5" y2="2" stroke="#1d3b6b" stroke-width="1.2"/><line x1="16" y1="6" x2="5" y2="10" stroke="#1d3b6b" stroke-width="1.2"/><line x1="16" y1="6" x2="5" y2="6" stroke="#1d3b6b" stroke-width="1.2"/></svg>
+    Zero ou muitos
+  </div>
+  <div class="li">
+    <svg width="30" height="12"><line x1="15" y1="6" x2="30" y2="6" stroke="#1d3b6b" stroke-width="1"/><circle cx="10" cy="6" r="3" stroke="#1d3b6b" stroke-width="1.2" fill="#f2f5f9"/><line x1="4" y1="2" x2="4" y2="10" stroke="#1d3b6b" stroke-width="1.2"/></svg>
+    Zero ou um
+  </div>
+  <div class="li">
+    <svg width="30" height="12"><line x1="15" y1="6" x2="30" y2="6" stroke="#1d3b6b" stroke-width="1"/><line x1="10" y1="2" x2="10" y2="10" stroke="#1d3b6b" stroke-width="1.2"/><line x1="15" y1="6" x2="4" y2="2" stroke="#1d3b6b" stroke-width="1.2"/><line x1="15" y1="6" x2="4" y2="10" stroke="#1d3b6b" stroke-width="1.2"/><line x1="15" y1="6" x2="4" y2="6" stroke="#1d3b6b" stroke-width="1.2"/></svg>
+    Um ou muitos
+  </div>
+  <div style="margin-top:4px;padding-top:4px;border-top:1px solid #dce8f4;font-weight:700;margin-bottom:2px">Zonas</div>
+  <div class="li"><div class="lc" style="background:#dae8fc;border-color:#6c8ebf"></div>Utilizadores</div>
+  <div class="li"><div class="lc" style="background:#d5e8d4;border-color:#82b366"></div>Clínico</div>
+  <div class="li"><div class="lc" style="background:#e1d5e7;border-color:#9673a6"></div>Sessões / Disp.</div>
+  <div class="li"><div class="lc" style="background:#fff2cc;border-color:#c4a020"></div>Faturação</div>
+  <div class="li"><div class="lc" style="background:#f5f5f5;border-color:#909090"></div>Sistema / RGPD</div>
+</div>
+<div id="zv">zoom: <b id="zp">35%</b></div>
+<script>
+const W=195,H=20,SH=30;
+const T=[
+  {id:'password_resets',z:'y',x:30,y:30,c:[{n:'id',t:'int',p:1},{n:'utilizador_id',t:'int',f:1},{n:'token',t:'varchar(64)'},{n:'expira_em',t:'datetime'},{n:'usado',t:'tinyint'},{n:'criado_em',t:'datetime'}]},
+  {id:'auditoria',z:'y',x:290,y:30,c:[{n:'id',t:'bigint',p:1},{n:'utilizador_id',t:'int',f:1},{n:'nome',t:'varchar(200)'},{n:'perfil',t:'varchar(20)'},{n:'acao',t:'varchar(30)'},{n:'entidade',t:'varchar(50)'},{n:'entidade_id',t:'int'},{n:'detalhe',t:'text'},{n:'ip',t:'varchar(45)'},{n:'criado_em',t:'datetime'}]},
+  {id:'logs_acesso',z:'y',x:550,y:30,c:[{n:'id',t:'bigint',p:1},{n:'utilizador_id',t:'int',f:1},{n:'acao',t:'varchar(100)'},{n:'ip',t:'varchar(45)'},{n:'user_agent',t:'varchar(255)'},{n:'detalhes',t:'text'},{n:'criado_em',t:'datetime'}]},
+  {id:'mensagens',z:'y',x:810,y:30,c:[{n:'id',t:'int',p:1},{n:'remetente_id',t:'int',f:1},{n:'destinatario_id',t:'int',f:1},{n:'assunto',t:'varchar(255)'},{n:'corpo',t:'text'},{n:'lida',t:'tinyint'},{n:'enviada_em',t:'datetime'},{n:'tipo',t:'enum'}]},
+  {id:'notificacoes',z:'y',x:1070,y:30,c:[{n:'id',t:'int',p:1},{n:'utilizador_id',t:'int',f:1},{n:'tipo',t:'varchar(50)'},{n:'titulo',t:'varchar(200)'},{n:'corpo',t:'text'},{n:'url',t:'varchar(500)'},{n:'lida',t:'tinyint'},{n:'criado_em',t:'datetime'}]},
+  {id:'profissionais',z:'u',x:30,y:400,c:[{n:'id',t:'int',p:1},{n:'utilizador_id',t:'int',f:1},{n:'numero_ordem',t:'varchar(30)'},{n:'especialidade',t:'varchar(100)'},{n:'instituicao',t:'varchar(150)'},{n:'contacto',t:'varchar(20)'},{n:'data_nascimento',t:'date'},{n:'sexo',t:'enum'},{n:'telemovel',t:'varchar(20)'},{n:'foto_path',t:'varchar(255)'},{n:'legenda',t:'text'}]},
+  {id:'utilizadores',z:'u',x:290,y:400,c:[{n:'id',t:'int',p:1},{n:'nome',t:'varchar(150)'},{n:'email',t:'varchar(255)'},{n:'data_nascimento',t:'date'},{n:'sexo',t:'enum'},{n:'telemovel',t:'varchar(20)'},{n:'password_hash',t:'varchar(255)'},{n:'deve_alterar_password',t:'tinyint'},{n:'perfil',t:'enum'},{n:'ativo',t:'tinyint'},{n:'criado_em',t:'datetime'},{n:'ultimo_login',t:'datetime'}]},
+  {id:'utentes',z:'u',x:550,y:400,c:[{n:'id',t:'int',p:1},{n:'utilizador_id',t:'int',f:1},{n:'data_nascimento',t:'date'},{n:'sexo',t:'enum'},{n:'nif',t:'char(9)'},{n:'telemovel',t:'varchar(20)'},{n:'morada',t:'varchar(255)'},{n:'localidade',t:'varchar(100)'},{n:'cod_postal',t:'varchar(8)'},{n:'medico_id',t:'int',f:1},{n:'tecnico_id',t:'int',f:1},{n:'diagnostico',t:'text'},{n:'observacoes',t:'text'},{n:'cobertura_saude',t:'enum'},{n:'seguradora_id',t:'int',f:1},{n:'fase_tratamento',t:'enum'},{n:'categoria_clinica',t:'enum'},{n:'membro_afetado',t:'enum'},{n:'data_inicio_tratamento',t:'date'},{n:'data_alta',t:'date'}]},
+  {id:'preferencias_utilizador',z:'u',x:290,y:900,c:[{n:'utilizador_id',t:'int',p:1,f:1},{n:'notif_email',t:'tinyint'},{n:'notif_inicio_sessao',t:'tinyint'},{n:'idioma',t:'varchar(5)'},{n:'atualizado_em',t:'datetime'}]},
+  {id:'rgpd_pedidos',z:'y',x:30,y:900,c:[{n:'id',t:'int',p:1},{n:'utilizador_id',t:'int',f:1},{n:'tipo',t:'enum'},{n:'estado',t:'enum'},{n:'mensagem',t:'text'},{n:'resposta',t:'text'},{n:'criado_em',t:'datetime'},{n:'processado_em',t:'datetime'}]},
+  {id:'rgpd_consentimentos',z:'y',x:30,y:1170,c:[{n:'id',t:'int',p:1},{n:'utilizador_id',t:'int',f:1},{n:'tipo',t:'enum'},{n:'registado_por',t:'int'},{n:'ip',t:'varchar(45)'},{n:'detalhes',t:'text'},{n:'criado_em',t:'datetime'}]},
+  {id:'contactos',z:'y',x:30,y:1430,c:[{n:'id',t:'int',p:1},{n:'nome',t:'varchar(150)'},{n:'email',t:'varchar(255)'},{n:'telefone',t:'varchar(20)'},{n:'assunto',t:'varchar(80)'},{n:'mensagem',t:'text'},{n:'lida',t:'tinyint'},{n:'criado_em',t:'datetime'}]},
+  {id:'backoffice_conteudo',z:'y',x:290,y:1130,c:[{n:'chave',t:'varchar(80)',p:1},{n:'valor',t:'text'},{n:'atualizado',t:'datetime'}]},
+  {id:'programas_tratamento',z:'c',x:880,y:400,c:[{n:'id',t:'int',p:1},{n:'utente_id',t:'int',f:1},{n:'medico_id',t:'int',f:1},{n:'data_prescricao',t:'date'},{n:'data_validade',t:'date'},{n:'num_sessoes_prescritas',t:'int'},{n:'objetivos_clinicos',t:'text'},{n:'membro_afetado',t:'enum'},{n:'observacoes',t:'text'},{n:'ativa',t:'tinyint'},{n:'criada_em',t:'datetime'}]},
+  {id:'consultas',z:'c',x:880,y:800,c:[{n:'id',t:'int',p:1},{n:'utente_id',t:'int',f:1},{n:'medico_id',t:'int',f:1},{n:'data_hora',t:'datetime'},{n:'motivo',t:'varchar(255)'},{n:'notas',t:'text'},{n:'estado',t:'enum'},{n:'tipo',t:'enum'},{n:'evolucao',t:'enum'},{n:'modalidade',t:'enum'},{n:'link_videochamada',t:'varchar(500)'}]},
+  {id:'analises_desempenho',z:'c',x:880,y:1200,c:[{n:'id',t:'int',p:1},{n:'utente_id',t:'int',f:1},{n:'tecnico_id',t:'int',f:1},{n:'data_analise',t:'date'},{n:'texto',t:'text'},{n:'progressao_geral',t:'enum'},{n:'criado_em',t:'timestamp'}]},
+  {id:'pedidos_exame',z:'c',x:1140,y:800,c:[{n:'id',t:'int',p:1},{n:'consulta_id',t:'int',f:1},{n:'tipo_exame',t:'varchar(100)'},{n:'categoria',t:'enum'},{n:'urgencia',t:'enum'},{n:'estado',t:'enum'},{n:'data_pedido',t:'date'},{n:'data_realizacao',t:'date'},{n:'resultado',t:'text'},{n:'observacoes',t:'text'},{n:'criada_em',t:'datetime'}]},
+  {id:'prescricoes_medicacao',z:'c',x:1140,y:1200,c:[{n:'id',t:'int',p:1},{n:'consulta_id',t:'int',f:1},{n:'medicamento',t:'varchar(150)'},{n:'dosagem',t:'varchar(80)'},{n:'posologia',t:'text'},{n:'data_inicio',t:'date'},{n:'data_fim',t:'date'},{n:'num_renovacoes',t:'int'},{n:'ativa',t:'tinyint'},{n:'observacoes',t:'text'},{n:'criada_em',t:'datetime'}]},
+  {id:'jogos',z:'s',x:1430,y:400,c:[{n:'id',t:'int',p:1},{n:'nome',t:'varchar(100)'},{n:'nivel',t:'enum'},{n:'descricao',t:'text'},{n:'forca_ref_n',t:'float'},{n:'ativo',t:'tinyint'}]},
+  {id:'sessoes',z:'s',x:1430,y:670,c:[{n:'id',t:'int',p:1},{n:'utente_id',t:'int',f:1},{n:'tecnico_id',t:'int',f:1},{n:'dispositivo_id',t:'int',f:1},{n:'jogo_id',t:'int',f:1},{n:'data_hora',t:'datetime'},{n:'duracao_min',t:'smallint'},{n:'categoria',t:'enum'},{n:'estado',t:'enum'},{n:'notas',t:'text'},{n:'progressao',t:'enum'},{n:'esforco_score',t:'tinyint'},{n:'analise_tecnica',t:'text'},{n:'objetivo_sessao',t:'text'},{n:'modalidade',t:'enum'},{n:'link_videochamada',t:'varchar(500)'},{n:'estado_sync',t:'enum'},{n:'data_sync',t:'datetime'},{n:'criada_em',t:'datetime'}]},
+  {id:'metricas_sessao',z:'s',x:1430,y:1300,c:[{n:'sessao_id',t:'int',p:1,f:1},{n:'score_jogo',t:'int'},{n:'percentagem_final',t:'float'},{n:'calculado_em',t:'datetime'},{n:'passou_nivel',t:'tinyint'},{n:'n_tentativas',t:'smallint'},{n:'tendencia',t:'enum'}]},
+  {id:'dispositivos',z:'s',x:1700,y:400,c:[{n:'id',t:'int',p:1},{n:'codigo',t:'varchar(20)'},{n:'tipo',t:'varchar(80)'},{n:'firmware_versao',t:'varchar(20)'},{n:'ultimo_sync',t:'datetime'},{n:'ativo',t:'tinyint'},{n:'estado',t:'enum'},{n:'token_api',t:'varchar(64)'}]},
+  {id:'emprestimos_dispositivos',z:'s',x:1700,y:720,c:[{n:'id',t:'int',p:1},{n:'dispositivo_id',t:'int',f:1},{n:'utente_id',t:'int',f:1},{n:'tecnico_id',t:'int',f:1},{n:'data_entrega',t:'datetime'},{n:'data_prevista_devolucao',t:'date'},{n:'data_devolucao',t:'datetime'},{n:'estado_entrega',t:'enum'},{n:'estado_devolucao',t:'enum'},{n:'notas',t:'text'},{n:'criado_em',t:'datetime'}]},
+  {id:'seguradoras',z:'b',x:1980,y:400,c:[{n:'id',t:'int',p:1},{n:'nome',t:'varchar(100)'},{n:'tipo',t:'enum'},{n:'ativa',t:'tinyint'},{n:'notas',t:'text'}]},
+  {id:'tabela_precos',z:'b',x:1980,y:630,c:[{n:'id',t:'int',p:1},{n:'tipo_servico',t:'varchar(50)'},{n:'seguradora_id',t:'int',f:1},{n:'preco_eur',t:'decimal(8,2)'}]},
+  {id:'faturas',z:'b',x:1980,y:860,c:[{n:'id',t:'int',p:1},{n:'numero',t:'varchar(20)'},{n:'utente_id',t:'int',f:1},{n:'sessao_id',t:'int',f:1},{n:'seguradora_id',t:'int',f:1},{n:'tipo_servico',t:'varchar(50)'},{n:'valor_eur',t:'decimal(8,2)'},{n:'paga',t:'tinyint'},{n:'metodo_pagamento',t:'enum'},{n:'data_pagamento',t:'date'},{n:'data_emissao',t:'date'},{n:'data_vencimento',t:'date'},{n:'notas',t:'text'},{n:'ativo',t:'tinyint'}]},
+  {id:'fatura_linhas',z:'b',x:1980,y:1350,c:[{n:'id',t:'int',p:1},{n:'fatura_id',t:'int',f:1},{n:'tipo_servico',t:'varchar(50)'},{n:'descricao',t:'varchar(200)'},{n:'quantidade',t:'tinyint'},{n:'preco_unit',t:'decimal(8,2)'},{n:'total_linha',t:'decimal(8,2)'}]},
+];
+const R=[
+  {a:'profissionais',b:'utilizador_id',c:'utilizadores',d:'id',k:'O1'},
+  {a:'utentes',b:'utilizador_id',c:'utilizadores',d:'id',k:'O1'},
+  {a:'preferencias_utilizador',b:'utilizador_id',c:'utilizadores',d:'id',k:'O1'},
+  {a:'notificacoes',b:'utilizador_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'mensagens',b:'remetente_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'mensagens',b:'destinatario_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'logs_acesso',b:'utilizador_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'auditoria',b:'utilizador_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'password_resets',b:'utilizador_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'rgpd_pedidos',b:'utilizador_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'rgpd_consentimentos',b:'utilizador_id',c:'utilizadores',d:'id',k:'ON'},
+  {a:'utentes',b:'medico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'utentes',b:'tecnico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'consultas',b:'medico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'sessoes',b:'tecnico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'programas_tratamento',b:'medico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'analises_desempenho',b:'tecnico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'emprestimos_dispositivos',b:'tecnico_id',c:'profissionais',d:'id',k:'ON'},
+  {a:'consultas',b:'utente_id',c:'utentes',d:'id',k:'ON'},
+  {a:'sessoes',b:'utente_id',c:'utentes',d:'id',k:'ON'},
+  {a:'programas_tratamento',b:'utente_id',c:'utentes',d:'id',k:'ON'},
+  {a:'analises_desempenho',b:'utente_id',c:'utentes',d:'id',k:'ON'},
+  {a:'faturas',b:'utente_id',c:'utentes',d:'id',k:'ON'},
+  {a:'emprestimos_dispositivos',b:'utente_id',c:'utentes',d:'id',k:'ON'},
+  {a:'utentes',b:'seguradora_id',c:'seguradoras',d:'id',k:'ON'},
+  {a:'faturas',b:'seguradora_id',c:'seguradoras',d:'id',k:'ON'},
+  {a:'tabela_precos',b:'seguradora_id',c:'seguradoras',d:'id',k:'ON'},
+  {a:'metricas_sessao',b:'sessao_id',c:'sessoes',d:'id',k:'O1'},
+  {a:'faturas',b:'sessao_id',c:'sessoes',d:'id',k:'ON'},
+  {a:'sessoes',b:'jogo_id',c:'jogos',d:'id',k:'ON'},
+  {a:'sessoes',b:'dispositivo_id',c:'dispositivos',d:'id',k:'ON'},
+  {a:'emprestimos_dispositivos',b:'dispositivo_id',c:'dispositivos',d:'id',k:'ON'},
+  {a:'fatura_linhas',b:'fatura_id',c:'faturas',d:'id',k:'1N'},
+  {a:'pedidos_exame',b:'consulta_id',c:'consultas',d:'id',k:'ON'},
+  {a:'prescricoes_medicacao',b:'consulta_id',c:'consultas',d:'id',k:'ON'},
+];
+const TM={};T.forEach(t=>TM[t.id]=t);
+function colY(tid,col){const t=TM[tid];const i=t.c.findIndex(c=>c.n===col);return t.y+SH+i*H+H/2;}
+const cv=document.getElementById('cv');
+const zones={
+  y:{x:15,y:15,w:1310,h:290},
+  u:{x:15,y:375,w:760,h:1290},
+  c:{x:865,y:375,w:520,h:1105},
+  s:{x:1415,y:375,w:535,h:1110},
+  b:{x:1965,y:375,w:255,h:1140}
+};
+const zbg={y:'#90909018',u:'#6c8ebf14',c:'#82b36614',s:'#9673a614',b:'#c4a02014'};
+const zbr={y:'#90909050',u:'#6c8ebf50',c:'#82b36650',s:'#9673a650',b:'#c4a02050'};
+Object.entries(zones).forEach(([z,r])=>{
+  const el=document.createElement('div');
+  el.style.cssText=`position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:4px;border:1.5px solid ${zbr[z]};background:${zbg[z]};pointer-events:none`;
+  cv.appendChild(el);
+});
+T.forEach(t=>{
+  const el=document.createElement('div');el.className=`tb z${t.z}`;el.style.left=t.x+'px';el.style.top=t.y+'px';
+  let html=`<div class="th">${t.id}</div><div class="tbdy">`;
+  t.c.forEach(c=>{
+    const bx=c.p?'<span class="bx pk">PK</span>':c.f?'<span class="bx fk">FK</span>':'<span class="bx nn"> </span>';
+    html+=`<div class="tr">${bx}<span class="cn">${c.n}</span><span class="ct">${c.t}</span></div>`;
+  });
+  html+='</div>';el.innerHTML=html;cv.appendChild(el);
+});
+const svg=document.getElementById('svgl'),ns='http://www.w3.org/2000/svg',COL='#1d3b6b';
+function ln(x1,y1,x2,y2){
+  const l=document.createElementNS(ns,'line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('stroke',COL);l.setAttribute('stroke-width','1.3');l.setAttribute('opacity','0.65');
+  svg.appendChild(l);
+}
+function ci(cx,cy){
+  const c=document.createElementNS(ns,'circle');
+  c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','3.5');
+  c.setAttribute('stroke',COL);c.setAttribute('stroke-width','1.3');
+  c.setAttribute('fill','#f2f5f9');c.setAttribute('opacity','0.9');
+  svg.appendChild(c);
+}
+function sym(x,y,dir,type){
+  const s=5,g=2;let p=x+dir*g;
+  if(type==='P'){ln(p,y-s,p,y+s);p+=dir*6;ln(p,y-s,p,y+s);}
+  else if(type==='ON'){ci(p+dir*4,y);p+=dir*11;ln(p,y,p+dir*9,y-s);ln(p,y,p+dir*9,y+s);ln(p,y,p+dir*9,y);}
+  else if(type==='O1'){ci(p+dir*4,y);p+=dir*11;ln(p,y-s,p,y+s);}
+  else if(type==='1N'){ln(p,y-s,p,y+s);p+=dir*6;ln(p,y,p+dir*9,y-s);ln(p,y,p+dir*9,y+s);ln(p,y,p+dir*9,y);}
+}
+R.forEach(r=>{
+  const from=TM[r.a],to=TM[r.c];if(!from||!to)return;
+  const fy=colY(r.a,r.b),ty=colY(r.c,r.d);
+  const fcx=from.x+W/2,tcx=to.x+W/2;
+  let fx,tx,dir;
+  if(fcx<=tcx){fx=from.x+W;tx=to.x;dir=1;}else{fx=from.x;tx=to.x+W;dir=-1;}
+  const dx=Math.abs(tx-fx),bend=Math.max(30,dx*0.42);
+  const cpx1=fx+(dir>0?bend:-bend),cpx2=tx+(dir>0?-bend:bend);
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d',`M${fx},${fy} C${cpx1},${fy} ${cpx2},${ty} ${tx},${ty}`);
+  path.setAttribute('stroke',COL);path.setAttribute('stroke-width','1');path.setAttribute('fill','none');path.setAttribute('opacity','0.25');
+  svg.appendChild(path);
+  sym(fx,fy,dir,r.k);
+  sym(tx,ty,-dir,'P');
+});
+let sc=0.35,px=10,py=10,drag=false,lx=0,ly=0;
+const vp=document.getElementById('vp');
+function applyT(){
+  cv.style.transform=`translate(${px}px,${py}px) scale(${sc})`;
+  document.getElementById('zp').textContent=Math.round(sc*100)+'%';
+}
+function dz(f){
+  const cx=window.innerWidth/2,cy=window.innerHeight/2;
+  const ns2=Math.max(0.08,Math.min(3,sc*f));
+  const rat=ns2/sc;px=cx-rat*(cx-px);py=cy-rat*(cy-py);sc=ns2;applyT();
+}
+function rv(){sc=0.35;px=10;py=10;applyT();}
+vp.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;vp.classList.add('dr');});
+window.addEventListener('mouseup',()=>{drag=false;vp.classList.remove('dr');});
+window.addEventListener('mousemove',e=>{if(!drag)return;px+=e.clientX-lx;py+=e.clientY-ly;lx=e.clientX;ly=e.clientY;applyT();});
+vp.addEventListener('wheel',e=>{e.preventDefault();dz(e.deltaY<0?1.12:0.89);},{passive:false});
+applyT();
+</script>
+</body>
+</html>
